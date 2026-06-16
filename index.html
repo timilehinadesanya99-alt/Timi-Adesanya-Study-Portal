@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Whole Person Study Path — Phase 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:     #1C1C1A;
+  --ink2:    #3D3D38;
+  --ink3:    #6B6B64;
+  --ink4:    #9A9A90;
+  --parch:   #F7F4EE;
+  --parch2:  #EFEBE2;
+  --parch3:  #E5DFD2;
+  --green:   #1A5C38;
+  --green2:  #2E7D52;
+  --green3:  #E8F5EE;
+  --gold:    #8B6508;
+  --gold2:   #FFF8E1;
+  --blue:    #1E3A6E;
+  --blue2:   #E6F1FB;
+  --purple:  #4A1A6E;
+  --purple2: #F3EEF8;
+  --rust:    #8B2500;
+  --rust2:   #FFF0EC;
+  --border:  rgba(28,28,26,0.1);
+  --border2: rgba(28,28,26,0.18);
+  --serif:   'Cormorant Garamond', Georgia, serif;
+  --sans:    'DM Sans', system-ui, sans-serif;
+  --mono:    'DM Mono', monospace;
+  --r-sm:    6px;
+  --r-md:    10px;
+  --r-lg:    16px;
+  --shadow:  0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body { font-family: var(--sans); background: var(--parch); color: var(--ink); min-height: 100vh; }
+
+/* ── LAYOUT ── */
+.app { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  background: var(--ink); color: #fff;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  display: flex; flex-direction: column;
+  scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.1) transparent;
+}
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 2px; }
+.sb-logo { padding: 2rem 1.5rem 1.5rem; border-bottom: 1px solid rgba(255,255,255,.08); }
+.sb-logo h1 { font-family: var(--serif); font-size: 20px; font-weight: 500; color: #fff; line-height: 1.3; }
+.sb-logo h1 em { font-style: italic; color: #9FE1CB; }
+.sb-logo p { font-size: 11px; color: rgba(255,255,255,.4); margin-top: 4px; letter-spacing: .04em; }
+.sb-phase-tag {
+  margin: 1rem 1.5rem;
+  background: rgba(159,225,203,.12); border: 1px solid rgba(159,225,203,.2);
+  border-radius: var(--r-sm); padding: 8px 12px;
+}
+.sb-phase-tag p { font-size: 11px; color: #9FE1CB; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
+.sb-phase-tag span { font-size: 12px; color: rgba(255,255,255,.55); display: block; margin-top: 2px; }
+.sb-progress { padding: 0 1.5rem 1rem; }
+.sb-prog-label { display: flex; justify-content: space-between; margin-bottom: 6px; }
+.sb-prog-label span { font-size: 11px; color: rgba(255,255,255,.4); }
+.prog-track { height: 3px; background: rgba(255,255,255,.1); border-radius: 99px; }
+.prog-fill { height: 3px; background: #9FE1CB; border-radius: 99px; transition: width .4s ease; }
+.sb-nav { padding: .5rem 0 2rem; flex: 1; }
+.sb-week { padding: .75rem 1.5rem .25rem; }
+.sb-week-label { font-size: 10px; font-weight: 500; color: rgba(255,255,255,.3); text-transform: uppercase; letter-spacing: .1em; }
+.sb-day {
+  display: flex; align-items: center; gap: .625rem;
+  padding: 7px 1rem 7px 1.5rem; cursor: pointer;
+  font-size: 13px; color: rgba(255,255,255,.55);
+  transition: color .15s, background .15s;
+  border-radius: 0; position: relative;
+}
+.sb-day:hover { color: rgba(255,255,255,.85); background: rgba(255,255,255,.04); }
+.sb-day.active { color: #fff; background: rgba(159,225,203,.1); }
+.sb-day.active::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:#9FE1CB; border-radius:0 2px 2px 0; }
+.sb-day.done { color: rgba(255,255,255,.4); }
+.sb-day.done::after { content:'✓'; position:absolute; right:1rem; font-size:11px; color:#9FE1CB; }
+.day-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.2); flex-shrink: 0; }
+.sb-day.active .day-dot { background: #9FE1CB; }
+.sb-day.done .day-dot { background: rgba(159,225,203,.4); }
+
+/* ── MAIN ── */
+.main { padding: 0; background: var(--parch); min-width: 0; }
+.main-inner { max-width: 760px; margin: 0 auto; padding: 2.5rem 2rem 4rem; }
+
+/* ── DAY HEADER ── */
+.day-header { margin-bottom: 2rem; }
+.day-meta { display: flex; align-items: center; gap: .75rem; margin-bottom: .75rem; flex-wrap: wrap; }
+.meta-chip {
+  font-size: 11px; font-weight: 500; letter-spacing: .05em;
+  padding: 3px 10px; border-radius: 99px;
+  border: 1px solid var(--border2); color: var(--ink3);
+}
+.meta-chip.green { background: var(--green3); color: var(--green); border-color: rgba(26,92,56,.15); }
+.meta-chip.gold  { background: var(--gold2);  color: var(--gold);  border-color: rgba(139,101,8,.15); }
+.day-header h2 { font-family: var(--serif); font-size: 34px; font-weight: 500; color: var(--ink); line-height: 1.2; margin-bottom: .5rem; }
+.day-header p { font-size: 15px; color: var(--ink3); line-height: 1.7; max-width: 580px; }
+
+/* ── TIMER BAR ── */
+.timer-bar {
+  background: var(--ink); border-radius: var(--r-lg); padding: 1.25rem 1.5rem;
+  display: flex; align-items: center; gap: 1.25rem; margin-bottom: 2rem; flex-wrap: wrap;
+}
+.timer-count { font-family: var(--mono); font-size: 32px; color: #9FE1CB; min-width: 90px; letter-spacing: -.01em; }
+.timer-count.urgent { color: #F09575; }
+.timer-info { flex: 1; }
+.timer-block-name { font-size: 13px; color: rgba(255,255,255,.85); font-weight: 500; }
+.timer-block-sub  { font-size: 12px; color: rgba(255,255,255,.4); margin-top: 2px; }
+.timer-btns { display: flex; gap: 8px; flex-shrink: 0; }
+.tbtn {
+  padding: 8px 16px; border-radius: var(--r-sm); font-size: 13px; cursor: pointer; font-family: var(--sans);
+  border: 1px solid rgba(255,255,255,.15); color: rgba(255,255,255,.75); background: transparent; transition: all .15s;
+}
+.tbtn:hover { background: rgba(255,255,255,.08); color: #fff; }
+.tbtn.primary { background: var(--green); border-color: var(--green); color: #fff; }
+.tbtn.primary:hover { background: var(--green2); }
+.block-dots { display: flex; gap: 6px; align-items: center; }
+.bdot { width: 28px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.12); cursor: pointer; transition: background .2s; }
+.bdot.active { background: #9FE1CB; }
+.bdot.done   { background: rgba(159,225,203,.4); }
+
+/* ── CARDS ── */
+.card {
+  background: #fff; border: 1px solid var(--border);
+  border-radius: var(--r-lg); margin-bottom: 1.25rem; box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.card-head {
+  padding: 1rem 1.25rem; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: .625rem;
+}
+.card-head-icon { font-size: 16px; }
+.card-head h3 { font-size: 14px; font-weight: 500; color: var(--ink); flex: 1; }
+.card-badge {
+  font-size: 11px; font-weight: 500; padding: 2px 10px; border-radius: 99px;
+}
+.badge-green  { background: var(--green3);  color: var(--green); }
+.badge-blue   { background: var(--blue2);   color: var(--blue); }
+.badge-gold   { background: var(--gold2);   color: var(--gold); }
+.badge-purple { background: var(--purple2); color: var(--purple); }
+.badge-rust   { background: var(--rust2);   color: var(--rust); }
+.card-body { padding: 1.25rem; }
+
+/* ── VERSE BLOCK ── */
+.verse-block {
+  background: var(--green3); border-left: 3px solid var(--green);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0; padding: 1rem 1.25rem; margin-bottom: 1.25rem;
+}
+.verse-text { font-family: var(--serif); font-size: 17px; font-style: italic; color: var(--ink); line-height: 1.75; }
+.verse-ref  { font-size: 12px; font-weight: 500; color: var(--green); margin-top: .5rem; display: block; font-family: var(--sans); }
+
+/* ── READING POINTS ── */
+.read-point { display: flex; gap: .75rem; padding: .75rem 0; border-bottom: 1px solid var(--border); }
+.read-point:last-child { border-bottom: none; padding-bottom: 0; }
+.read-num { width: 22px; height: 22px; border-radius: 50%; background: var(--green); color: #fff; font-size: 11px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+.read-text { font-size: 14px; color: var(--ink2); line-height: 1.7; }
+.read-text strong { color: var(--green); font-weight: 500; }
+
+/* ── WORD STUDY TABLE ── */
+.ws-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ws-table th { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; color: var(--ink4); padding: 6px 10px; border-bottom: 1px solid var(--border2); text-align: left; }
+.ws-table td { padding: 10px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.ws-table tr:last-child td { border-bottom: none; }
+.word-orig { font-family: var(--serif); font-size: 16px; font-weight: 600; color: var(--green); }
+.word-strongs { font-family: var(--mono); font-size: 11px; color: var(--ink4); display: block; margin-top: 2px; }
+.tool-tag { display: inline-block; font-size: 10px; font-weight: 500; padding: 1px 7px; border-radius: 99px; margin: 1px; }
+.tt-y { background: var(--green3); color: var(--green); }
+.tt-v { background: var(--blue2);  color: var(--blue); }
+.tt-t { background: var(--purple2); color: var(--purple); }
+.tt-b { background: var(--gold2);  color: var(--gold); }
+.step-label { font-size: 11px; font-weight: 500; color: var(--ink3); text-transform: uppercase; letter-spacing: .07em; margin: 1.25rem 0 .5rem; }
+.step-box { background: var(--parch); border: 1px solid var(--parch3); border-radius: var(--r-md); padding: 1rem 1.25rem; margin-bottom: .75rem; }
+.step-box h4 { font-size: 13px; font-weight: 500; color: var(--ink); margin-bottom: .4rem; display: flex; align-items: center; gap: .5rem; }
+.step-box h4 .tool-tag { font-size: 10px; }
+.step-box p { font-size: 13px; color: var(--ink2); line-height: 1.7; }
+.step-box p em { color: var(--green); font-style: normal; font-weight: 500; }
+
+/* ── JOURNAL ── */
+.journal-prompt { font-size: 13px; color: var(--ink3); line-height: 1.65; margin-bottom: .5rem; }
+.journal-prompt strong { color: var(--ink); font-weight: 500; }
+.journal-area {
+  width: 100%; min-height: 88px; background: var(--parch);
+  border: 1px solid var(--parch3); border-radius: var(--r-md);
+  padding: .75rem 1rem; font-size: 14px; font-family: var(--sans);
+  color: var(--ink); resize: vertical; line-height: 1.65;
+  transition: border-color .2s;
+}
+.journal-area:focus { outline: none; border-color: var(--green); background: #fff; }
+.journal-area::placeholder { color: var(--ink4); }
+.journal-saved { font-size: 11px; color: var(--green); opacity: 0; transition: opacity .3s; margin-top: 4px; }
+.journal-saved.show { opacity: 1; }
+.j-section { margin-bottom: 1.25rem; }
+.j-section:last-child { margin-bottom: 0; }
+
+/* ── INTEGRATION GRID ── */
+.int-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; }
+.int-cell { border-radius: var(--r-md); padding: .875rem 1rem; border-top: 3px solid; }
+.int-cell.tl { background: var(--green3); border-color: var(--green); }
+.int-cell.sc { background: var(--blue2);  border-color: var(--blue); }
+.int-cell.pr { background: var(--gold2);  border-color: var(--gold); }
+.int-cell h4 { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .07em; margin-bottom: .4rem; }
+.int-cell.tl h4 { color: var(--green); }
+.int-cell.sc h4 { color: var(--blue); }
+.int-cell.pr h4 { color: var(--gold); }
+.int-cell p { font-size: 12px; color: var(--ink2); line-height: 1.6; }
+
+/* ── APPLY ── */
+.apply-item { display: flex; gap: .75rem; padding: .75rem 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
+.apply-item:last-child { border-bottom: none; padding-bottom: 0; }
+.apply-item input[type=checkbox] { margin-top: 3px; accent-color: var(--green); width: 15px; height: 15px; flex-shrink: 0; cursor: pointer; }
+.apply-item label { font-size: 13px; color: var(--ink2); line-height: 1.65; cursor: pointer; }
+.apply-item input:checked + label { text-decoration: line-through; color: var(--ink4); }
+.apply-item label strong { color: var(--green); font-weight: 500; }
+
+/* ── DAY COMPLETE ── */
+.complete-bar {
+  background: var(--green); border-radius: var(--r-lg); padding: 1.25rem 1.5rem;
+  display: flex; align-items: center; justify-content: space-between; margin-top: 1.5rem; flex-wrap: wrap; gap: 1rem;
+}
+.complete-bar p { font-size: 14px; color: rgba(255,255,255,.85); }
+.complete-bar p strong { color: #fff; font-weight: 500; }
+.complete-btn {
+  background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.2);
+  color: #fff; padding: 9px 20px; border-radius: var(--r-sm); font-size: 13px; cursor: pointer;
+  font-family: var(--sans); transition: background .15s;
+}
+.complete-btn:hover { background: rgba(255,255,255,.25); }
+
+/* ── NAV FOOTER ── */
+.day-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+.nav-btn {
+  display: flex; align-items: center; gap: .5rem;
+  font-size: 13px; color: var(--ink3); cursor: pointer;
+  background: #fff; border: 1px solid var(--border2); border-radius: var(--r-sm);
+  padding: 8px 16px; font-family: var(--sans); transition: all .15s;
+}
+.nav-btn:hover { color: var(--ink); border-color: var(--border2); background: var(--parch2); }
+.nav-btn.disabled { opacity: .35; cursor: default; pointer-events: none; }
+.nav-day-label { font-size: 12px; color: var(--ink4); text-align: center; line-height: 1.5; }
+.nav-day-label strong { display: block; font-size: 13px; color: var(--ink); font-weight: 500; }
+
+/* ── OVERVIEW SCREEN ── */
+.overview { display: none; }
+.overview.active { display: block; }
+.study-screen { display: none; }
+.study-screen.active { display: block; }
+.ov-header { margin-bottom: 2rem; }
+.ov-header h2 { font-family: var(--serif); font-size: 38px; font-weight: 500; margin-bottom: .5rem; }
+.ov-header h2 em { font-style: italic; color: var(--green); }
+.ov-header p { font-size: 15px; color: var(--ink3); line-height: 1.7; max-width: 560px; }
+.ov-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: .875rem; margin-bottom: 2rem; }
+.ov-stat { background: #fff; border: 1px solid var(--border); border-radius: var(--r-lg); padding: 1rem; }
+.ov-stat-num { font-family: var(--serif); font-size: 32px; color: var(--green); }
+.ov-stat-lbl { font-size: 12px; color: var(--ink4); margin-top: 2px; }
+.week-grid { margin-bottom: 2rem; }
+.week-row { margin-bottom: 1.5rem; }
+.week-title { font-size: 12px; font-weight: 500; color: var(--ink4); text-transform: uppercase; letter-spacing: .08em; margin-bottom: .625rem; }
+.day-cards-row { display: grid; grid-template-columns: repeat(6,1fr); gap: .5rem; }
+.day-card-mini {
+  background: #fff; border: 1px solid var(--border); border-radius: var(--r-md);
+  padding: .75rem .625rem; text-align: center; cursor: pointer; transition: all .15s;
+}
+.day-card-mini:hover { border-color: var(--green); transform: translateY(-1px); }
+.day-card-mini.done { background: var(--green3); border-color: rgba(26,92,56,.2); }
+.day-card-mini.active { border-color: var(--green); box-shadow: 0 0 0 2px var(--green3); }
+.day-card-mini .d-num { font-size: 18px; font-weight: 500; color: var(--ink); margin-bottom: 2px; font-family: var(--serif); }
+.day-card-mini.done .d-num { color: var(--green); }
+.day-card-mini .d-topic { font-size: 10px; color: var(--ink4); line-height: 1.4; }
+.day-card-mini.done .d-topic { color: var(--green2); }
+.day-card-mini .d-check { font-size: 14px; color: var(--green); margin-bottom: 2px; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 800px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar { position: relative; height: auto; }
+  .sb-nav { display: none; }
+  .main-inner { padding: 1.5rem 1rem 3rem; }
+  .int-grid { grid-template-columns: 1fr; }
+  .ov-stats { grid-template-columns: 1fr 1fr; }
+  .day-cards-row { grid-template-columns: repeat(3,1fr); }
+  .timer-bar { gap: .75rem; }
+  .timer-count { font-size: 26px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <h1>The Whole Person<br><em>Study Path</em></h1>
+    <p>Timi Adesanya · Personal Portal</p>
+  </div>
+  <div class="sb-phase-tag">
+    <p>Phase 1 — The Foundations</p>
+    <span>Theology · Biblical Anthropology · Word Study</span>
+  </div>
+  <div class="sb-progress">
+    <div class="sb-prog-label">
+      <span id="sb-done-count">0 of 36 days</span>
+      <span id="sb-pct">0%</span>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="sb-prog-fill" style="width:0%"></div></div>
+  </div>
+  <nav class="sb-nav" id="sb-nav"><!-- populated by JS --></nav>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+<div class="main-inner">
+
+  <!-- OVERVIEW -->
+  <div id="overview-screen" class="overview active">
+    <div class="ov-header">
+      <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem">
+        <span class="meta-chip green">Phase 1</span>
+        <span class="meta-chip">6 Weeks · 36 Sessions · ~180 Hours</span>
+      </div>
+      <h2>The <em>Foundations</em></h2>
+      <p>Build the non-negotiable theological and biblical bedrock. This phase establishes why body stewardship is sacred — not secular. Start with Day 1 below, or pick up where you left off.</p>
+    </div>
+    <div class="ov-stats">
+      <div class="ov-stat"><div class="ov-stat-num" id="ov-done">0</div><div class="ov-stat-lbl">Days complete</div></div>
+      <div class="ov-stat"><div class="ov-stat-num" id="ov-left">36</div><div class="ov-stat-lbl">Days remaining</div></div>
+      <div class="ov-stat"><div class="ov-stat-num" id="ov-streak">0</div><div class="ov-stat-lbl">Day streak</div></div>
+      <div class="ov-stat"><div class="ov-stat-num" id="ov-hrs">0</div><div class="ov-stat-lbl">Hours studied</div></div>
+    </div>
+    <div class="week-grid" id="week-grid"><!-- populated by JS --></div>
+  </div>
+
+  <!-- STUDY SCREEN (populated per day) -->
+  <div id="study-screen" class="study-screen">
+    <div style="margin-bottom:1.5rem">
+      <button class="nav-btn" onclick="showOverview()">← Overview</button>
+    </div>
+    <div id="day-content"><!-- populated by JS --></div>
+  </div>
+
+</div>
+</main>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// DATA — 36 DAYS, 6 WEEKS
+// ═══════════════════════════════════════════════════════
+const WEEKS = [
+  { label: "Week 1 — Creation & the Body", days: [
+    { d:1, book:"Fearfully & Wonderfully Made", ch:"Ch. 1–2", passage:"Genesis 2:7", word:"nephesh", wordLang:"Hebrew H5315",
+      tagline:"What kind of thing am I?",
+      subtitle:"The whole living being — understanding man as nephesh, not a soul trapped in flesh.",
+      verseText:"Then the LORD God formed a man from the dust of the ground and breathed into his nostrils the breath of life, and the man became a living being.",
+      readingPoints:[
+        {t:"Read Ch. 1–2 of <strong>Fearfully & Wonderfully Made</strong>. Brand opens with the cell — the smallest unit of the body — and asks what it means that God built His image-bearer from this material. Read slowly. Let the precision of cellular design produce wonder."},
+        {t:"Hold this question as you read: <strong>Does Brand treat the body as important to God, or incidental?</strong> Notice every moment where medical expertise produces theological insight."},
+        {t:"Mark any sentence that surprises you. These are seeds of future teaching illustrations — a surgeon's description of a cell becoming a metaphor for the Body of Christ is exactly the integration you are building."}
+      ],
+      wordSteps:[
+        {tool:"Young's",tag:"tt-y",title:"Look up 'soul' or 'being' in Young's",body:"Young's groups every occurrence by original language root. Find the Hebrew <em>nephesh</em> (נֶפֶשׁ). You will see every verse in the OT where nephesh is used and how it is translated — sometimes 'soul,' sometimes 'life,' sometimes 'creature,' sometimes 'person.' This breadth is the first revelation: nephesh is not a narrowly spiritual word. It refers to the whole living self."},
+        {tool:"Young's",tag:"tt-y",title:"Note where nephesh is used of animals",body:"See Genesis 1:20, 1:24, 9:10. This is critical — if nephesh simply meant 'immortal soul,' it could not apply to animals. It means <em>the living self</em>, the animating whole. Write this down."},
+        {tool:"Vine's",tag:"tt-v",title:"Look up nephesh in Vine's OT section",body:"Vine's confirms nephesh occurs 755 times and carries these meanings: (a) the inner life — desires, emotions, will; (b) life itself, the animating force; (c) the whole person as individual; (d) the seat of appetite and physical cravings. Vine's brings <em>theological weight</em> — what scholars concluded across its full range of use."},
+        {tool:"TDNT",tag:"tt-t",title:"Look up psyche (ψυχή) — the NT equivalent",body:"TDNT traces how Hebrew nephesh was carried into Greek as psyche. The critical insight: <em>Greek philosophical psyche</em> (immortal, immaterial, separate from the body) is NOT the biblical concept. The biblical psyche = the whole living person. This contrast explains why the Church absorbed body-neglect — it read Greek dualism into a Hebrew text."},
+      ],
+      wordTable:[
+        {word:"nephesh",lang:"נֶפֶשׁ",strongs:"H5315",tools:["tt-y","tt-v"],meaning:"Living being, whole self, life force",insight:"Used of animals — cannot mean immortal soul alone; includes physical appetites"},
+        {word:"neshamah",lang:"נְשָׁמָה",strongs:"H5397",tools:["tt-y"],meaning:"Breath of life (Gen 2:7)",insight:"God's direct breath + the dust = the whole person. Neither alone is man."},
+        {word:"adamah",lang:"אֲדָמָה",strongs:"H127",tools:["tt-y"],meaning:"Ground, earth, soil",insight:"Adam comes from adamah. The physical is the chosen material of God's image-bearer."},
+        {word:"psyche",lang:"ψυχή",strongs:"G5590",tools:["tt-t","tt-v"],meaning:"Life, soul, whole person",insight:"Biblical psyche = nephesh (whole self). Greek philosophical psyche ≠ biblical concept."},
+      ],
+      prompts:[
+        {label:"Personal",q:"Before today, did you think of yourself as a 'soul that has a body' or a 'whole living being'? Where did that belief come from — Scripture, church culture, or Greek philosophy? What does it change for you now?"},
+        {label:"Theological",q:"Nephesh is used of animals in Genesis 1. God calls both animals and humans nephesh chayah — living beings. What does this tell you about the dignity of the physical body and how God views materiality?"},
+        {label:"Teaching",q:"If you were teaching this truth in one sentence, what would you say? Write it three ways — for a theologian, for someone who has never studied Hebrew, and for someone told their body doesn't matter spiritually."},
+        {label:"Integration paragraph",q:"In one paragraph, connect what Brand said about the cell, what you learned about nephesh, and one practical implication for how you treat your body this week."},
+      ],
+      integration:{
+        tl:"Man is nephesh chayah — a whole living being. The body is not the prison of the soul. It is the chosen form of God's image-bearer. Caring for it is faithfulness to what God made.",
+        sc:"Modern neuroscience confirms embodied cognition — thought, emotion, and spiritual experience are inseparable from the physical brain and body. The Hebrew writers knew this 3,000 years before the MRI.",
+        pr:"If I am a whole being, then food, sleep, movement, and rest are spiritual concerns — not distractions from spiritual life. They are the conditions of it. Neglecting them is not holiness."
+      },
+      apply:[
+        {id:"a1d1",t:"<strong>Eat one meal as worship.</strong> Before eating, pause. Acknowledge that the food is entering your nephesh — your whole living self. Thank God for physical nourishment. Eat slowly and with attention."},
+        {id:"a2d1",t:"<strong>Take a 10-minute prayer walk.</strong> As you walk, consciously offer your soma to God. You are not escaping your body to pray — you are praying through it. Let the physical movement be the prayer posture."},
+        {id:"a3d1",t:"<strong>Address one act of physical neglect.</strong> Sleep, a skipped meal, chronic dehydration. Name it specifically. Make one decision to address it today — explicitly as an act of stewardship of the nephesh God gave you."},
+        {id:"a4d1",t:"<strong>Tell someone what you learned.</strong> Explain the concept of nephesh to one person today. Teaching is the fastest way to consolidate understanding."},
+      ],
+      tomorrow:{d:2,passage:"Psalm 139:13–16",word:"yatsar · pala"}
+    },
+    { d:2, book:"Fearfully & Wonderfully Made", ch:"Ch. 3–4", passage:"Psalm 139:13–16", word:"yatsar · pala", wordLang:"Hebrew H3335 · H6381",
+      tagline:"Made on purpose, with purpose.",
+      subtitle:"The body as deliberate craftsmanship — God as the intentional maker, not the incidental assembler.",
+      verseText:"For you created my inmost being; you knit me together in my mother's womb. I praise you because I am fearfully and wonderfully made; your works are wonderful, I know that full well.",
+      readingPoints:[
+        {t:"Read Ch. 3–4 of <strong>Fearfully & Wonderfully Made</strong>. Brand moves into the anatomy of the hand — the most complex mechanical system in the known universe. As you read, ask: <strong>what does this level of engineering tell you about the value God places on the physical body?</strong>"},
+        {t:"Notice Brand's recurring move: he starts with biological fact and arrives at theological wonder. This is your template for integrative teaching. Science opens the door; theology walks through it."},
+        {t:"Mark any moment where Brand's description of biological precision makes you stop and worship. These are the moments to use in teaching — they make the abstract visceral."}
+      ],
+      wordSteps:[
+        {tool:"Young's",tag:"tt-y",title:"Look up 'form' or 'formed' in Young's",body:"Find the Hebrew <em>yatsar</em> (יָצַר). Young's will show you every occurrence. Notice: yatsar is the word used of a potter forming clay (Jeremiah 18:2–4). When Psalm 139 says God 'formed' you, it is using the same word as skilled, intentional, artisanal craft. You were not mass-produced. You were <em>made</em>."},
+        {tool:"Vine's",tag:"tt-v",title:"Look up yatsar in Vine's",body:"Vine's confirms yatsar primarily describes the creative work of a craftsman. It is used of God forming man (Gen 2:7), the potter forming clay, and God forming the spirit of man within him (Zechariah 12:1). The consistent image is of <em>skilled, personal, purposeful making</em> — not accidental assembly."},
+        {tool:"Young's",tag:"tt-y",title:"Look up 'wonderful' or 'wonderfully' in Young's",body:"Find the Hebrew <em>pala</em> (פָּלָא). This word means to be extraordinary, distinguished, surpassing — set apart from the ordinary. It is used of miracles. When the Psalmist says he is 'wonderfully made,' he is saying his body is in the same category as the miraculous works of God. This is not self-flattery. It is a theological statement about the body's value."},
+        {tool:"TDNT",tag:"tt-t",title:"Cross-reference: ktizo (κτίζω) in TDNT",body:"In the NT, the word for God's creative act is ktizo. TDNT shows that ktizo always implies an act of will — God did not have to create. Every act of creation, including the formation of your body, was a <em>deliberate choice</em>. The body is not an accident of evolution that God tolerates. It is a willed, chosen creation."},
+      ],
+      wordTable:[
+        {word:"yatsar",lang:"יָצַר",strongs:"H3335",tools:["tt-y","tt-v"],meaning:"To form, fashion (as a potter)",insight:"Artisanal craft word — same as potter and clay. The body is a handmade work, not a by-product."},
+        {word:"pala",lang:"פָּלָא",strongs:"H6381",tools:["tt-y"],meaning:"To be wonderful, extraordinary, miraculous",insight:"Used of miracles. The body is in the category of God's miraculous works."},
+        {word:"qanah",lang:"קָנָה",strongs:"H7069",tools:["tt-y"],meaning:"Created, possessed (v.13 — 'created my inmost being')",insight:"Also used of God's first act of creation (Prov 8:22). God 'owns' the inmost being — it belongs to Him."},
+        {word:"ktizo",lang:"κτίζω",strongs:"G2936",tools:["tt-t"],meaning:"To create (NT — always a willed act)",insight:"Creation is never accidental in Scripture. The body is a chosen, willed act of God."},
+      ],
+      prompts:[
+        {label:"Personal",q:"What does it feel like to read that your body is in the category of God's miraculous works? Do you believe this about your own body? What would change if you fully did?"},
+        {label:"Theological",q:"Yatsar is a potter's word. What does the potter-and-clay image tell us about the relationship between God and the body He made — specifically about ownership, intentionality, and ongoing care?"},
+        {label:"Teaching",q:"How would you explain the word pala (wonderful, miraculous) to a congregation member who struggles with their body image, chronic illness, or disability? How does the theology of yatsar meet them?"},
+        {label:"Integration paragraph",q:"Connect Brand's description of the hand as an engineering marvel, the word yatsar as artisanal craftsmanship, and one implication for how you speak about your body this week — especially in your own internal monologue."},
+      ],
+      integration:{
+        tl:"Pala — the body is in the category of miracles. Not metaphorically. Linguistically. The same word the Psalmist uses for God's extraordinary works is used for the construction of the human form.",
+        sc:"The human hand contains 29 bones, 29 joints, 123 ligaments, 48 named nerves, and over 30 muscles. Brand called it the most complex mechanical system known. Every time you open your hand, a miracle fires.",
+        pr:"If the body is a miracle of craftsmanship, the way I speak about it — to myself and others — should reflect that. Contempt for the body is contempt for the Maker's work. Today, notice your internal language."
+      },
+      apply:[
+        {id:"a1d2",t:"<strong>Spend 5 minutes in physical gratitude.</strong> Slowly become aware of 5 things your body did this morning without your instruction — breathed, maintained temperature, digested, pumped blood, balanced. Thank God specifically for each one."},
+        {id:"a2d2",t:"<strong>Catch one negative body thought today.</strong> When it comes, replace it with the word pala — extraordinary, miraculous, set apart. Not as self-flattery but as theological correction."},
+        {id:"a3d2",t:"<strong>Use your hands with intention.</strong> At some point today — cooking, writing, working — pause and notice the complexity of what your hands are doing. Let it be a worship moment. Yatsar — made by a craftsman."},
+        {id:"a4d2",t:"<strong>Write the potter image somewhere visible.</strong> God is the potter; you are the clay. Write this on a card or sticky note. Every time you see it today, let it reframe how you think about the body you are stewarding."},
+      ],
+      tomorrow:{d:3,passage:"1 Corinthians 6:19–20",word:"naos · pneuma"}
+    },
+    { d:3, book:"Fearfully & Wonderfully Made", ch:"Ch. 5–6", passage:"1 Corinthians 6:19–20", word:"naos · pneuma", wordLang:"Greek G3485 · G4151",
+      tagline:"You are the dwelling place.",
+      subtitle:"The temple metaphor — what it means that your body is the naos of the Holy Spirit.",
+      verseText:"Do you not know that your bodies are temples of the Holy Spirit, who is in you, whom you have received from God? You are not your own; you were bought at a price. Therefore honour God with your bodies.",
+      readingPoints:[
+        {t:"Read Ch. 5–6 of <strong>Fearfully & Wonderfully Made</strong>. Brand examines the immune system — an internal army of billions of cells that fight to preserve the body's integrity. As you read, consider: <strong>what does the body's own defence mechanism tell you about how seriously God takes its preservation?</strong>"},
+        {t:"The immune system analogy maps directly to spiritual warfare. The body defends itself from foreign invaders with extraordinary precision and sacrifice. Notice how Brand uses this as a theological lens."},
+        {t:"Mark the moment Brand discusses how the immune system must distinguish self from non-self. This is a profound illustration of identity and belonging — relevant to Paul's claim that 'you are not your own.'"}
+      ],
+      wordSteps:[
+        {tool:"TDNT",tag:"tt-t",title:"Look up naos (ναός) in TDNT",body:"Naos is the specific inner sanctuary of the Temple — not the outer courts (hieron), but the Holy of Holies itself. When Paul says your body is the naos, he is not saying you are the outer courtyard. You are the inner sanctuary. The most sacred space. Where the Shekinah dwelt. This is not a general religious building — it is the specific location of God's manifest presence."},
+        {tool:"Vine's",tag:"tt-v",title:"Look up 'temple' in Vine's",body:"Vine's distinguishes naos from hieron. Hieron = the whole temple complex, including courts and public areas. Naos = the inner sanctuary, restricted to priests. Vine's notes that Paul uses naos of the believer's body in 1 Cor 6:19 and 3:16 — always the most sacred form of the word. This is not casual language. It is the highest possible statement about the body's dignity."},
+        {tool:"Young's",tag:"tt-y",title:"Cross-reference: the OT Temple in Young's",body:"Look up 'temple' in Young's and trace the Hebrew equivalent hekal and debir (the Holy of Holies). Notice the extraordinary detail given to the Temple's construction in 1 Kings 6 — the dimensions, materials, craftsmanship, and the protocols for maintaining it. God was specific. Then ask: if God was that specific about a building, what does it tell us about His care for the body He now inhabits?"},
+        {tool:"TDNT",tag:"tt-t",title:"Look up pneuma (πνεῦμα) — Spirit",body:"TDNT has an extensive article on pneuma. The key insight: pneuma in the OT corresponds to Hebrew ruach — breath, wind, spirit. The Spirit who inhabits the naos of your body is the same ruach that hovered over the waters at creation and breathed life into the first man. The body that houses the Spirit is connected to the very first act of divine creation."},
+      ],
+      wordTable:[
+        {word:"naos",lang:"ναός",strongs:"G3485",tools:["tt-t","tt-v"],meaning:"Inner sanctuary, Holy of Holies",insight:"Not the outer courts — the innermost sacred space. Your body is the most sacred location in Paul's theology."},
+        {word:"hieron",lang:"ἱερόν",strongs:"G2411",tools:["tt-v"],meaning:"The full temple complex",insight:"Paul deliberately chose naos, not hieron. The distinction is intentional and significant."},
+        {word:"pneuma",lang:"πνεῦμα",strongs:"G4151",tools:["tt-t"],meaning:"Spirit, breath, wind",insight:"Same root as the breath God breathed into Adam. The Spirit inhabiting you connects back to the original creation act."},
+        {word:"timé",lang:"τιμή",strongs:"G5092",tools:["tt-v"],meaning:"Price, honour, value",insight:"'Bought at a price' and 'honour God' use the same root. The price paid defines the value. Your body is worth the Cross."},
+      ],
+      prompts:[
+        {label:"Personal",q:"Paul says you are not your own — you were bought at a price. How does this change the way you think about decisions regarding your body? What would it mean to truly live as if you are the naos?"},
+        {label:"Theological",q:"The naos was the Holy of Holies — the most restricted, most sacred space in Israel. What protocols existed for entering and maintaining it? What would equivalent 'protocols' look like for stewarding your body as the naos?"},
+        {label:"Teaching",q:"How do you explain the naos distinction to a congregation without it becoming legalism or guilt? What is the motivational difference between 'you must because of rules' and 'you get to because of what you are'?"},
+        {label:"Integration paragraph",q:"Connect Brand's immune system description, the word naos, and one specific health decision you are making this week. Write it as a single theological statement."},
+      ],
+      integration:{
+        tl:"The body is the naos — the Holy of Holies. Not a temple courtyard. The innermost sanctuary. The place of God's manifest presence. Neglecting it is not irreligion — it is the desecration of the sacred space.",
+        sc:"The immune system maintains the integrity of the body against foreign invasion with 100 billion leukocytes. The body guards its own naos with extraordinary precision. We should be at least as intentional.",
+        pr:"Every health decision — food, sleep, stress management, movement — is a priestly act of maintaining the sanctuary. This week: identify one specific way you are not maintaining your naos and make one corrective decision."
+      },
+      apply:[
+        {id:"a1d3",t:"<strong>Read 1 Kings 6:1–13 slowly.</strong> Note the extraordinary detail God gave for building the physical Temple. Then ask: does my daily care of my body reflect this level of intentionality? What is one thing I could do differently?"},
+        {id:"a2d3",t:"<strong>Audit your sleep tonight.</strong> The naos requires rest — the Levitical priests had rotation schedules. Commit to a specific bedtime tonight as a priestly act of sanctuary maintenance."},
+        {id:"a3d3",t:"<strong>Drink water intentionally.</strong> The body is approximately 60% water. Chronic mild dehydration impairs every system. Today, drink 8 glasses. Each glass is a small act of naos stewardship."},
+        {id:"a4d3",t:"<strong>Pray from within the naos.</strong> During prayer today, instead of mentally leaving your body to reach God, recognise that the Spirit lives within. Pray from that location. You are not reaching out — you are tuning in."},
+      ],
+      tomorrow:{d:4,passage:"Romans 12:1–2",word:"logikos · latreia"}
+    },
+    { d:4, book:"In His Image", ch:"Ch. 1–2", passage:"Romans 12:1–2", word:"logikos · latreia", wordLang:"Greek G3050 · G2999",
+      tagline:"Worship lived in the body.",
+      subtitle:"The living sacrifice — why offering your body is called your logiken latreian, your rational spiritual worship.",
+      verseText:"Therefore, I urge you, brothers and sisters, in view of God's mercy, to offer your bodies as a living sacrifice, holy and pleasing to God — this is your true and proper worship.",
+      readingPoints:[
+        {t:"Begin <strong>In His Image</strong>, Ch. 1–2. Brand now moves from structure to function, examining how every part of the body reflects the image of God. Read with this question: <strong>what does it mean that the body — not just the soul — bears the imago Dei?</strong>"},
+        {t:"Brand argues that pain is one of God's most important gifts — not a design flaw, but a sophisticated warning system. This will become one of your most powerful teaching illustrations on why God allows suffering."},
+        {t:"Mark the connection Brand makes between leprosy (the inability to feel pain) and the destruction of the body. Painlessness is not the absence of suffering — it is the absence of a warning system. What does this tell you about how God designed feedback mechanisms into physical life?"}
+      ],
+      wordSteps:[
+        {tool:"TDNT",tag:"tt-t",title:"Look up logikos (λογικός) in TDNT",body:"The KJV translates this 'reasonable' — which undersells it enormously. TDNT shows logikos means 'pertaining to reason, rational, spiritual — worship that corresponds to the nature of God and the nature of man.' Paul is saying: it is not irrational to offer your body in worship. It is the most rational, most fitting, most theologically coherent thing a human being can do. The body-offering is intelligent worship."},
+        {tool:"Vine's",tag:"tt-v",title:"Look up latreia (λατρεία) in Vine's",body:"Vine's shows latreia is the word for priestly, sacred service — the formal religious service of the Temple. Paul is using Temple language. Offering your body is not a casual gesture — it is priestly service. Vine's notes the connection to the OT concept of the priest whose entire life was structured around the service of God. That is what Paul is calling the believer's embodied life to be."},
+        {tool:"Young's",tag:"tt-y",title:"Look up 'sacrifice' in Young's — OT usage",body:"Young's will show you the Hebrew olah (burnt offering — wholly consumed, none returned) and zebah (peace offering). The 'living sacrifice' Paul describes is paradoxical — sacrifices are killed. But Paul says living. The body is not killed for God; it is fully given while still living. Trace the Levitical sacrifice laws and notice what was required: the animal had to be without blemish. The standard for your living sacrifice is the same: your best stewardship."},
+        {tool:"TDNT",tag:"tt-t",title:"Look up metamorphoo (μεταμορφόω) — v.2",body:"Verse 2 says 'be transformed by the renewing of your mind.' The word is metamorphoo — the same word used for the Transfiguration. TDNT shows this is not a gradual moral improvement but a radical change in form — a change that begins in the nous (mind) and works outward through the soma (body). The mind renewed; the body transformed. This is the science of neuroplasticity in theological language."},
+      ],
+      wordTable:[
+        {word:"logikos",lang:"λογικός",strongs:"G3050",tools:["tt-t"],meaning:"Rational, reasonable, spiritual",insight:"Offering the body is the most rational act — not an anti-intellectual sacrifice of the body but intelligent, fitting worship."},
+        {word:"latreia",lang:"λατρεία",strongs:"G2999",tools:["tt-v"],meaning:"Priestly service, sacred duty",insight:"Temple language — the believer's embodied life is priestly service. Your daily health choices are a form of worship."},
+        {word:"thusia",lang:"θυσία",strongs:"G2378",tools:["tt-y","tt-v"],meaning:"Sacrifice, offering",insight:"OT sacrifices required animals without blemish. The living sacrifice is held to the same standard: best stewardship."},
+        {word:"metamorphoo",lang:"μεταμορφόω",strongs:"G3339",tools:["tt-t"],meaning:"To be transformed, transfigured",insight:"Same word as Jesus' Transfiguration. Mind renewal produces bodily transformation — neuroplasticity in theological language."},
+      ],
+      prompts:[
+        {label:"Personal",q:"What would it mean for your Monday morning routine to be an act of priestly latreia? What would you do differently if every health decision was a form of Temple service?"},
+        {label:"Theological",q:"The OT sacrifice had to be without blemish — the best of the flock. Paul calls the believer's body a living sacrifice. What is the 'without blemish' equivalent for how we steward our bodies today?"},
+        {label:"Teaching",q:"Many believers feel guilty about caring for their bodies — it feels vain or worldly. How does the concept of logiken latreian (rational worship) completely reframe this? Write the argument you would make to a pastor who says 'the body doesn't matter.'"},
+        {label:"Integration paragraph",q:"Connect Brand's argument about pain as a gift, the word metamorphoo (transformation beginning in the mind), and one area of your life where mental renewal needs to precede physical change."},
+      ],
+      integration:{
+        tl:"Offering the body is logiken latreian — rational, priestly, Temple service. Not a supplement to spiritual life. Not a secular concern. The body offered in disciplined stewardship is the primary act of New Covenant worship.",
+        sc:"Metamorphoo — the Transfiguration word — is the same word Paul uses for mind renewal. Neuroscience now shows that thought patterns physically reshape neural architecture. The renewal Paul described is biologically real.",
+        pr:"One daily habit practiced as worship: choose one physical discipline this week and perform it explicitly as an act of latreia. Name it, frame it, and begin it as priestly service."
+      },
+      apply:[
+        {id:"a1d4",t:"<strong>Name your morning routine as latreia.</strong> Whether it is exercise, eating well, or adequate sleep — explicitly dedicate one physical act today as priestly service. Say it aloud if you can: 'This is my logiken latreian.'"},
+        {id:"a2d4",t:"<strong>Identify a mind pattern that is working against body stewardship.</strong> Metamorphoo begins in the nous. What belief about the body needs to be renewed? Write it down, and write the theological correction beside it."},
+        {id:"a3d4",t:"<strong>Move for 20 minutes today.</strong> A walk, a workout, stretching — whatever is accessible. Frame it as a living sacrifice. You are presenting your body as holy and pleasing to God."},
+        {id:"a4d4",t:"<strong>Notice what 'without blemish' means in your context.</strong> It does not mean physical perfection. It means your faithful best — the best stewardship you are currently capable of. Ask God to show you one area of improvement."},
+      ],
+      tomorrow:{d:5,passage:"1 Thessalonians 5:23",word:"pneuma · psyche · soma"}
+    },
+    { d:5, book:"In His Image", ch:"Ch. 3–4", passage:"1 Thessalonians 5:23", word:"pneuma · psyche · soma", wordLang:"Greek G4151 · G5590 · G4983",
+      tagline:"Three words. One whole person.",
+      subtitle:"Biblical anthropology — why spirit, soul, and body are one integrated system, not three competing compartments.",
+      verseText:"May God himself, the God of peace, sanctify you through and through. May your whole spirit, soul and body be kept blameless at the coming of our Lord Jesus Christ.",
+      readingPoints:[
+        {t:"Read Ch. 3–4 of <strong>In His Image</strong>. Brand explores how the body repairs itself — healing mechanisms that operate far below conscious awareness. As you read, ask: <strong>what does the body's self-healing capacity tell you about God's ongoing involvement in the physical world?</strong>"},
+        {t:"This passage has three words that are the core of biblical anthropology: pneuma (spirit), psyche (soul), and soma (body). Your word study today is the single most foundational session of Phase 1 — take your time."},
+        {t:"Mark any moment where Brand describes biological processes that seem to reflect spiritual dynamics — healing as restoration, scar tissue as redemption, the immune response as warfare. These are the integrative metaphors your teaching will use."}
+      ],
+      wordSteps:[
+        {tool:"TDNT",tag:"tt-t",title:"Study pneuma (πνεῦμα) in TDNT",body:"TDNT Vol. VI has the pneuma article (pp. 332–455 in full; condensed in your abridged edition). Key insight: pneuma in Paul is the deepest part of the human person — the capacity to relate to God, to receive spiritual things, to commune with the Holy Spirit. It is not the 'ghost' floating above the body. It is the God-ward orientation of the whole person. Paul does not pit it against soma — he asks for all three to be sanctified together."},
+        {tool:"TDNT",tag:"tt-t",title:"Study psyche (ψυχή) — the soul",body:"TDNT shows psyche is the seat of personal life — the emotional, volitional, relational dimension. In the NT it often means simply 'life' or 'person.' The key is this: psyche is not superior to soma. In Paul, neither the body nor the soul is treated as the 'real you' while the other is a container. Both are the self. Both need sanctification. Both are redeemed."},
+        {tool:"TDNT",tag:"tt-t",title:"Study soma (σῶμα) — the body",body:"This is TDNT's most important body-related article. Soma in Paul does not mean merely the flesh (sarx) or the physical substance. Soma is the whole person as a physical subject. The resurrection is a resurrection of the soma — meaning the whole person, physically. Paul never says the soma is evil or temporary — he says it is holy (1 Cor 6:19), a vehicle of worship (Rom 12:1), and destined for resurrection (1 Cor 15)."},
+        {tool:"Vine's",tag:"tt-v",title:"Compare the three terms in Vine's",body:"Vine's has clear entries for all three. The key table: spirit (pneuma) = God-ward capacity; soul (psyche) = self-conscious life, personality; body (soma) = physical existence. Vine's caution: theologians debate whether the distinction is tripartite (three separate parts) or dichotomic (spirit and soul as one). The pastoral and practical point Paul is making is that the whole person — in every dimension — is the object of God's sanctifying work. Nothing is left out."},
+      ],
+      wordTable:[
+        {word:"pneuma",lang:"πνεῦμα",strongs:"G4151",tools:["tt-t"],meaning:"Spirit — the God-ward capacity of the person",insight:"Not a ghost above the body — the deep capacity to commune with God. Needs sanctification alongside soma."},
+        {word:"psyche",lang:"ψυχή",strongs:"G5590",tools:["tt-t","tt-v"],meaning:"Soul — personal life, emotion, will, the self",insight:"Not superior to soma. Both are the self. Both need sanctification. Both are redeemed."},
+        {word:"soma",lang:"σῶμα",strongs:"G4983",tools:["tt-t","tt-v"],meaning:"Body — the whole person as physical subject",insight:"Not flesh alone. The whole person physically. Destined for resurrection — permanently part of the redeemed self."},
+        {word:"holoteleis",lang:"ὁλοτελεῖς",strongs:"G3648",tools:["tt-t"],meaning:"Through and through, entirely, wholly",insight:"Paul asks God to sanctify the believer holoteleis — completely, in every dimension. No compartment excluded."},
+      ],
+      prompts:[
+        {label:"Personal",q:"In your experience of church and Christian teaching, which of the three — spirit, soul, or body — has received the most attention? Which has been most neglected? What has been the practical consequence?"},
+        {label:"Theological",q:"Paul prays that all three — pneuma, psyche, and soma — be kept blameless. If all three are included in blamelessness, what does bodily blamelessness look like? Not perfection — but intentional, faithful stewardship."},
+        {label:"Teaching",q:"How do you explain the integration of spirit, soul, and body without it becoming either (a) a licence for body obsession, or (b) a theological framework that still practically ignores the body? What is the pastoral balance?"},
+        {label:"Integration paragraph",q:"Connect Brand's description of the body's self-healing capacity, the word holoteleis (sanctified through and through), and one area where you need God's sanctifying work in your body — not your spirit, specifically your body."},
+      ],
+      integration:{
+        tl:"Holoteleis — sanctified through and through. Not the spirit only. Not the soul primarily with the body as an afterthought. All three. The prayer of 1 Thessalonians 5:23 is a whole-person prayer. Nothing is excluded from God's redeeming work.",
+        sc:"The body's healing system operates in all three dimensions simultaneously — physical repair, neurochemical regulation, immune response. The body does not heal in compartments. Neither does sanctification.",
+        pr:"This week: pray specifically for your body. Not 'Lord, use my body for your glory' (which keeps the body instrumental) — but 'Lord, sanctify my body, heal my body, keep my body blameless.' Treat it as the direct object of God's work."
+      },
+      apply:[
+        {id:"a1d5",t:"<strong>Pray the 1 Thessalonians 5:23 prayer over yourself today.</strong> Speak it slowly, naming specific things you want God to sanctify in each dimension — your spirit, your emotional life (soul), and your body specifically."},
+        {id:"a2d5",t:"<strong>Identify your most neglected dimension.</strong> Spirit, soul, or body — which one do you most consistently ignore in your personal discipleship? Make one decision today that addresses it."},
+        {id:"a3d5",t:"<strong>Sleep as an act of trust.</strong> Tonight, go to bed at a reasonable time. Before sleeping, consciously offer your body to God's restorative work. Psalm 127:2 — He gives sleep to His beloved. Receive it."},
+        {id:"a4d5",t:"<strong>Write out your whole-person vision.</strong> In 3 sentences: what does a whole, sanctified, blameless spirit-soul-body life look like for you specifically? This becomes your north star for Phase 1 and beyond."},
+      ],
+      tomorrow:{d:6,passage:"1 Kings 19:1–18",word:"radaph · yaqats · 'akal"}
+    },
+    { d:6, book:"In His Image", ch:"Ch. 5–6", passage:"1 Kings 19:1–18", word:"radaph · yaqats · 'akal", wordLang:"Hebrew H7291 · H3364 · H0398",
+      tagline:"When the prophet collapsed.",
+      subtitle:"Elijah's physical-spiritual crisis and God's integrative response — rest and food before revelation.",
+      verseText:"He came to a broom bush, sat down under it and prayed that he might die... Then he lay down under the bush and fell asleep. All at once an angel touched him and said, 'Get up and eat.'",
+      readingPoints:[
+        {t:"Read Ch. 5–6 of <strong>In His Image</strong>. Brand explores how the body signals distress — pain, fatigue, and inflammation as a sophisticated communication system. As you read, consider: <strong>how does Elijah's physical collapse in 1 Kings 19 map onto what Brand describes about physical distress signals?</strong>"},
+        {t:"Elijah had just called down fire from heaven, killed 450 prophets of Baal, and prayed for rain after three years of drought. He was at the peak of his prophetic ministry — and immediately after, he collapsed into suicidal despair. This is the biblical picture of burnout. It has a physical dimension."},
+        {t:"Notice God's response. Not a rebuke. Not a sermon. Not even a prayer. God's first response is sleep and food — twice. The supernatural restoration begins with physical restoration. Mark this and understand it: <strong>God treated Elijah's crisis as having a physical cause that required a physical response.</strong>"}
+      ],
+      wordSteps:[
+        {tool:"Young's",tag:"tt-y",title:"Look up 'afraid' or 'flee' — radaph in Young's",body:"The word behind 'afraid and ran for his life' includes radaph (H7291) — to pursue, to chase. Elijah was being chased by fear. Young's will show you how this word is used elsewhere — often of enemies pursuing in battle. The fear response Elijah experienced was visceral, physical, and overwhelming. This is not weak faith. This is the biology of terror."},
+        {tool:"Young's",tag:"tt-y",title:"Look up 'awoke' or 'touched' — yaqats in Young's",body:"In verse 5, the angel 'touched him' — the word for touched is naga (H5060), meaning physical contact. God sent a physical being to make physical contact. And in verse 5, Elijah 'looked' — the word includes the idea of awakening from exhausted sleep. The entire sequence is bodily: sleeping, physical touch, eating, lying down again, sleeping more. God did not bypass the body to reach Elijah's spirit."},
+        {tool:"Vine's",tag:"tt-v",title:"Look up 'eat' — 'akal in Vine's",body:"Akal (H0398) means simply to eat — but Vine's notes that in contexts of divine provision (manna, the ravens feeding Elijah in ch. 17, this passage), eating is always framed as an act of receiving God's care. The food in verse 6 is described as 'a cake baked over hot coals and a jar of water.' Simple, physical, sufficient. God did not supernaturally bypass Elijah's need for calories. He met it."},
+        {tool:"TDNT",tag:"tt-t",title:"Cross-reference: kopos (κόπος) — exhaustion in NT",body:"The NT word kopos means labour to the point of weariness — the kind that produces physical collapse. TDNT shows this is used of Paul's own ministry (2 Cor 11:27) where he lists hunger, thirst, cold, and sleeplessness as real physical costs of his calling. The theology emerging: God does not require His servants to be superhuman. He built physical needs into the design and He meets them."},
+      ],
+      wordTable:[
+        {word:"yaqats / naga",lang:"יָקַץ / נָגַע",strongs:"H3364 / H5060",tools:["tt-y"],meaning:"To awake / to touch (physical contact)",insight:"God's response to spiritual crisis is physical touch, physical food, physical rest. The body is the entry point."},
+        {word:"akal",lang:"אָכַל",strongs:"H0398",tools:["tt-v"],meaning:"To eat",insight:"Divine provision always meets physical need. God did not spiritualise Elijah's hunger. He fed him."},
+        {word:"radaph",lang:"רָדַף",strongs:"H7291",tools:["tt-y"],meaning:"To pursue, chase (fear as a pursuer)",insight:"Elijah's fear is described in warfare language. The fear response is visceral — physical adrenaline, cortisol, the biology of panic."},
+        {word:"kopos",lang:"κόπος",strongs:"G2873",tools:["tt-t"],meaning:"Labour to the point of exhaustion",insight:"Paul lists his physical hardships as ministry realities. God knows the cost of embodied service and honours it."},
+      ],
+      prompts:[
+        {label:"Personal",q:"Elijah asked to die — immediately after his greatest ministry success. Have you ever felt the closest to collapse after a season of significant output? What was the physical dimension of that collapse?"},
+        {label:"Theological",q:"God responded to Elijah's crisis with food and sleep — twice — before saying a single word of spiritual instruction. What does this tell you about God's theology of the body? What pastoral implications does this have for how the Church responds to burnout?"},
+        {label:"Teaching",q:"How do you preach this passage in a way that validates physical exhaustion without it becoming an excuse for laziness or avoidance of calling? What is the balance between honouring the body's limits and pushing through them?"},
+        {label:"Integration paragraph",q:"Connect Brand's description of the body's distress signals, the word akal (God feeding Elijah's physical body as the first act of restoration), and one way you are currently ignoring your body's distress signals. What is God offering you in this moment?"},
+      ],
+      integration:{
+        tl:"God's first response to Elijah's collapse was not a rebuke, a sermon, or a prayer. It was food and sleep. Twice. This is God's theology of the body: the physical needs of His servants are not embarrassments to be spiritualised away. They are realities to be met.",
+        sc:"Cortisol — the stress hormone — at sustained elevated levels causes immune dysfunction, hippocampal shrinkage, and cardiovascular damage. Elijah's biology was in a cortisol emergency. Rest and food are not spiritually neutral interventions. They are physiologically necessary.",
+        pr:"This week: identify one physical distress signal you have been ignoring — chronic fatigue, persistent tension, appetite disruption, or poor sleep. Name it as a real signal from your body. Then make one decision to respond to it the way God responded to Elijah."
+      },
+      apply:[
+        {id:"a1d6",t:"<strong>Sleep first, then ministry.</strong> If you are depleted today, the most spiritual thing you can do is rest. Elijah needed two rounds of sleep before he could receive God's word. Give yourself permission to rest without guilt."},
+        {id:"a2d6",t:"<strong>Eat a nourishing meal slowly today.</strong> Not while working, not while scrolling. Sit down, eat with awareness, and receive the physical care of food as an act of receiving God's provision — the way Elijah received the angel's meal."},
+        {id:"a3d6",t:"<strong>Audit your current cortisol load.</strong> List the three biggest sources of ongoing stress in your life. Then ask: which of these can be reduced, refused, or restructured? This is not weakness — it is Elijah-level wisdom."},
+        {id:"a4d6",t:"<strong>Take a complete rest day this week.</strong> One day with no output, no productivity, no ministry tasks. The Sabbath was God's design before it was a commandment. You need it. Elijah needed it. Your calling needs you to honour it."},
+      ],
+      tomorrow:{d:7,passage:"Week 1 Review",word:"Synthesis Day"}
+    },
+  ]},
+  { label: "Week 2 — Incarnation & Stewardship", days: [
+    { d:7, book:"Review Day", ch:"Synthesis", passage:"Week 1 Review", word:"Synthesis",
+      tagline:"Solidifying the foundation.",
+      subtitle:"Review, synthesise, and write your first integration summary from Week 1.",
+      verseText:"And the Word became flesh and dwelt among us, and we have seen his glory, glory as of the only Son from the Father, full of grace and truth.",
+      readingPoints:[
+        {t:"Today is your synthesis day. <strong>Do not read new material.</strong> Instead, open your journal and re-read everything you wrote this week. Look for threads — patterns, surprises, moments of conviction, questions that arose."},
+        {t:"Write a 300–500 word Week 1 Summary integrating: (1) the most important thing you learned about the body theologically; (2) the word study that most surprised you; (3) one way your view of your own body has shifted; (4) the teaching insight you most want to remember."},
+        {t:"This summary becomes the first entry in your teaching archive. Every week's synthesis is a seed of content — an article, a sermon illustration, a coaching insight. <strong>Date it. Keep it.</strong>"}
+      ],
+      wordSteps:[
+        {tool:"Young's",tag:"tt-y",title:"Review: trace all five word studies from Week 1",body:"Open Young's and briefly revisit each root: nephesh, yatsar, pala, naos, pneuma/psyche/soma. Write one sentence about what each word permanently changes in how you understand the body. These five words are your theological vocabulary for Phase 1."},
+        {tool:"Vine's",tag:"tt-v",title:"Preview: look up 'flesh' — sarx",body:"Next week you will study the Incarnation. Begin preparing by looking up sarx (G4561) in Vine's. John 1:14 says the Word became sarx — flesh. Notice Vine's distinction between sarx as physical body and sarx as the principle of sinful human nature. This distinction will be crucial for understanding the Incarnation without either over-spiritualising or over-physicalising it."},
+        {tool:"TDNT",tag:"tt-t",title:"Preview: look up sarx in TDNT",body:"TDNT has an extended article on sarx. Notice the categories: sarx as physical body (the flesh and blood of human existence), sarx as the sphere of merely human existence (weak, mortal, without God), and sarx as the principle of rebellion against God. John 1:14 uses sarx in the first sense — physical human existence. The Incarnation is God choosing to enter the full vulnerability of embodied, mortal life."},
+        {tool:"TDNT",tag:"tt-t",title:"Consolidate: the integration framework",body:"This week you studied nephesh (the whole living person), yatsar/pala (the body as miraculous craftsmanship), naos (the body as the Holy of Holies), logiken latreian (embodied worship), pneuma/psyche/soma (the whole person sanctified), and akal/naga (God's physical response to physical need). These form one coherent argument: <em>the body is central to God's purposes, not peripheral.</em>"},
+      ],
+      wordTable:[
+        {word:"nephesh",lang:"נֶפֶשׁ",strongs:"H5315",tools:["tt-y","tt-v"],meaning:"Whole living being",insight:"Week 1 anchor word — the body is not a container for the soul. It is part of the whole living self."},
+        {word:"naos",lang:"ναός",strongs:"G3485",tools:["tt-t","tt-v"],meaning:"Inner sanctuary, Holy of Holies",insight:"Your body is the specific, innermost sacred space — not the outer courts."},
+        {word:"logikos latreia",lang:"λογικὴ λατρεία",strongs:"G3050/G2999",tools:["tt-t","tt-v"],meaning:"Rational, priestly worship",insight:"Offering the body is the highest act of rational, priestly worship — not a supplement to spiritual life."},
+        {word:"sarx (preview)",lang:"σάρξ",strongs:"G4561",tools:["tt-t","tt-v"],meaning:"Flesh — physical human existence",insight:"Next week: the Word became sarx — God chose full physical vulnerability. Preview this word before Week 2."},
+      ],
+      prompts:[
+        {label:"Week 1 summary",q:"Write your 300–500 word Week 1 synthesis: (1) the most important theological insight about the body; (2) the most surprising word study; (3) one shift in how you view your own body; (4) the teaching insight you most want to keep."},
+        {label:"Conviction check",q:"Which of this week's truths is most confronting for you personally — not intellectually, but in terms of how you actually live? What specific behaviour does it challenge?"},
+        {label:"Teaching archive",q:"Write one paragraph that you could actually use in a teaching, sermon, or coaching session — combining something from Brand's writing, one word study, and one practical implication. Write it as if speaking to a real person."},
+        {label:"Going forward",q:"Based on Week 1, write one sentence that captures your personal theology of the body as it now stands. This is your working statement — you will refine it across Phase 1."},
+      ],
+      integration:{
+        tl:"Week 1 established the foundation: the body is not a problem to be overcome but a creation to be stewarded. Nephesh, naos, logiken latreia, holoteleis — all converge on one truth: God takes the body seriously. We must too.",
+        sc:"Five word studies, six days, one discovery: every major theological category in which Paul and the Psalmists discuss the human person includes the body. It is never spiritualised away. It is always included.",
+        pr:"Before beginning Week 2: write your current 'theology of the body' statement. One sentence. Keep it. You will rewrite it at the end of every week. By the end of Phase 1 you will have a document that is your own."
+      },
+      apply:[
+        {id:"a1d7",t:"<strong>Write your Week 1 summary — 300–500 words.</strong> Date it. Save it somewhere permanent. This is entry one of your teaching archive."},
+        {id:"a2d7",t:"<strong>Write your current theology of the body in one sentence.</strong> It does not have to be perfect — it has to be honest. Keep it to compare to next week's version."},
+        {id:"a3d7",t:"<strong>Take a full Sabbath rest today.</strong> No study. No output. Eat well, move gently, sleep adequately. Today is the embodied practice of what you spent the week learning."},
+        {id:"a4d7",t:"<strong>Preview Week 2.</strong> Read John 1:14 five times slowly. The Word became flesh. Next week you go deeper into what that means for the theology of the body. Begin with wonder."},
+      ],
+      tomorrow:{d:8,passage:"John 1:14",word:"sarx · skenoo"}
+    },
+    { d:8, book:"Embodied — Allison", ch:"Ch. 1–2", passage:"John 1:14", word:"sarx · skenoo", wordLang:"Greek G4561 · G4637",
+      tagline:"God wore a body.",
+      subtitle:"The Incarnation as the definitive theological statement on the value and permanence of the physical body.",
+      verseText:"And the Word became flesh and dwelt among us, and we have seen his glory, glory as of the only Son from the Father, full of grace and truth.",
+      readingPoints:[
+        {t:"Begin <strong>Embodied</strong> by Gregg Allison, Ch. 1–2. Allison is a systematic theologian — the writing is more technical than Brand but supremely precise. Read carefully. His opening chapters establish what it means for human beings to be 'embodied souls' or 'ensouled bodies' — and why this distinction matters for everything that follows."},
+        {t:"Allison argues that the Incarnation is not an emergency measure — God becoming human to fix a problem. It was always part of the plan. The eternal Son was always going to take on human flesh. This means the body was always in God's intention. Mark this argument."},
+        {t:"Notice Allison's engagement with church history — how various movements (Gnosticism, Docetism, Neoplatonism) tried to de-materialise Christianity, and how orthodox theology repeatedly pushed back. You are continuing that pushback today."}
+      ],
+      wordSteps:[
+        {tool:"TDNT",tag:"tt-t",title:"Study sarx (σάρξ) in TDNT — John 1:14",body:"TDNT distinguishes three uses of sarx: (1) the physical body and flesh; (2) the sphere of weak, merely human existence; (3) the sinful nature in rebellion against God. John 1:14 uses sarx in sense 1 — the eternal Son took on the full vulnerability of physical, mortal human existence. He did not merely appear to be human. He became sarx. This is the ground of all Christian body theology."},
+        {tool:"TDNT",tag:"tt-t",title:"Study skenoo (σκηνόω) — 'dwelt among us'",body:"Skenoo means to pitch a tent, to tabernacle, to dwell. TDNT shows the direct connection to the OT Tabernacle — where God's presence dwelt in the wilderness. John is saying: the Incarnation is the new Tabernacle. God's presence, previously housed in tent and Temple, is now housed in a human body. The body is the new Tabernacle. This connects directly to Paul's naos language in 1 Corinthians 6."},
+        {tool:"Vine's",tag:"tt-v",title:"Look up 'Word' — Logos in Vine's",body:"Vine's has a rich entry on Logos (G3056). In Greek philosophy, logos meant the rational principle governing the universe — impersonal, abstract. John takes this word and says: this Logos is personal, and He became flesh. Vine's traces the OT background — the word of God that creates, commands, and communicates. The Incarnation is God's ultimate communication: He spoke in a body."},
+        {tool:"Young's",tag:"tt-y",title:"OT background: mishkan (tabernacle) in Young's",body:"Look up 'tabernacle' in Young's and find the Hebrew mishkan (H4908 — dwelling, residence of God). The Tabernacle was where God chose to localise His presence. John's skenoo is a deliberate echo. By taking on a body, Jesus becomes the ultimate mishkan — God localising His presence not in a building but in a human form. The implications for the body's dignity are staggering."},
+      ],
+      wordTable:[
+        {word:"sarx",lang:"σάρξ",strongs:"G4561",tools:["tt-t","tt-v"],meaning:"Flesh — full physical, mortal human existence",insight:"God chose this. The Incarnation is God entering the full vulnerability of embodied life. Not a costume. Not an appearance."},
+        {word:"skenoo",lang:"σκηνόω",strongs:"G4637",tools:["tt-t"],meaning:"To tabernacle, pitch a tent, dwell",insight:"Deliberate OT echo. Jesus is the new Tabernacle — God's presence now localised in a human body permanently."},
+        {word:"Logos",lang:"λόγος",strongs:"G3056",tools:["tt-v"],meaning:"Word, reason, communication",insight:"The Logos — the rational principle of the universe — became flesh. The body is God's ultimate act of communication."},
+        {word:"mishkan",lang:"מִשְׁכָּן",strongs:"H4908",tools:["tt-y"],meaning:"Tabernacle, dwelling place of God",insight:"OT background to skenoo. The body is the new Tabernacle — God's chosen dwelling place in the new covenant."},
+      ],
+      prompts:[
+        {label:"Personal",q:"If God chose to permanently take on human flesh — not as a temporary measure but as an eternal reality — what does that tell you about His valuation of the physical? How does this change your relationship with your own body?"},
+        {label:"Theological",q:"Jesus currently has a body. The risen, ascended, glorified Christ is bodily. What are the implications of God's ongoing embodiment for Christian anthropology — and specifically for your theology of bodily stewardship?"},
+        {label:"Teaching",q:"How do you use the Incarnation as the definitive argument against Christian body-neglect? Write the argument: from John 1:14 to 1 Corinthians 6:19–20 to Romans 12:1 as a single theological movement."},
+        {label:"Integration paragraph",q:"Connect Allison's argument that the Incarnation was always part of God's plan (not an emergency), the word skenoo (body as Tabernacle), and what this means for how you treat the body God permanently inhabits as the theological precedent for how you should treat your own."},
+      ],
+      integration:{
+        tl:"The Logos became sarx. Not temporarily — permanently. The risen, ascended Christ is bodily. God has worn a human body for 2,000 years and will do so forever. If God thinks the body is worth keeping, the argument against body-stewardship has no theological ground to stand on.",
+        sc:"Skenoo — to tabernacle. In the Incarnation, God localised His presence in a physical human nervous system, endocrine system, immune system, and cardiovascular system. He experienced hunger, fatigue, grief, and pain through biological mechanisms He designed. He chose to know the body from the inside.",
+        pr:"Today: read John 1:14 before eating, before exercising, or before sleeping. Let each physical act be framed by the truth that God chose to do all these things too. He ate. He slept. He walked. He was tired. Your embodied life is not beneath Him — He lived it."
+      },
+      apply:[
+        {id:"a1d8",t:"<strong>Read John 1:14 before every meal today.</strong> Three times. Let the Incarnation be the frame for nourishing the body God chose to inhabit."},
+        {id:"a2d8",t:"<strong>Look up 'tabernacle' in a Bible dictionary or Young's.</strong> Read the dimensions and design instructions in Exodus 25–27. Then ask: am I as intentional about maintaining the body God now dwells in?"},
+        {id:"a3d8",t:"<strong>Memorise John 1:14.</strong> Say it aloud 5 times. Let the Incarnation be language you carry in your body — not just a concept in your head."},
+        {id:"a4d8",t:"<strong>Write: 'God has a body.'</strong> Three words. Put it somewhere visible today. Let the strangeness of it keep hitting you."},
+      ],
+      tomorrow:{d:9,passage:"Colossians 2:9 & Luke 2:52",word:"somatikos · helikia"}
+    },
+  ]},
+];
+
+// flatten all days for navigation
+const ALL_DAYS = WEEKS.flatMap(w => w.days);
+const TOTAL = ALL_DAYS.length;
+
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+function ls(k, def) {
+  try { const v = localStorage.getItem(k); return v === null ? def : JSON.parse(v); }
+  catch { return def; }
+}
+function ss(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+
+let currentDay = ls('twp_currentDay', 1);
+let doneDays   = ls('twp_doneDays', []);
+let journals   = ls('twp_journals', {});
+let checkboxes = ls('twp_checks', {});
+
+// ═══════════════════════════════════════════════════════
+// TIMER
+// ═══════════════════════════════════════════════════════
+const BLOCKS = [{m:20,n:"Reading"},{m:15,n:"Word study"},{m:15,n:"Reflect + write"},{m:10,n:"Apply"}];
+let tBlock=0, tSecs=BLOCKS[0].m*60, tRunning=false, tIv=null;
+function tFmt(s){return Math.floor(s/60)+":"+(s%60<10?"0":"")+s%60;}
+function tRender(){
+  const el=document.getElementById('t-count');
+  if(!el) return;
+  el.textContent=tFmt(tSecs);
+  el.className='timer-count'+(tSecs<=60?' urgent':'');
+  document.getElementById('t-name').textContent='Block '+(tBlock+1)+' — '+BLOCKS[tBlock].n;
+  document.getElementById('t-sub').textContent=tBlock===0?'20 min reading':tBlock===1?'15 min word study':tBlock===2?'15 min journal':'10 min application';
+  [0,1,2,3].forEach(i=>{
+    const d=document.getElementById('td'+i);
+    if(d) d.className='bdot'+(i<tBlock?' done':i===tBlock?' active':'');
+  });
+}
+function tStart(){
+  if(tRunning){clearInterval(tIv);tRunning=false;document.getElementById('t-start').textContent='Resume';}
+  else{tRunning=true;document.getElementById('t-start').textContent='Pause';tIv=setInterval(()=>{if(tSecs>0){tSecs--;tRender();}else{clearInterval(tIv);tRunning=false;if(tBlock<3){tBlock++;tSecs=BLOCKS[tBlock].m*60;tRender();}else{document.getElementById('t-start').textContent='Done ✓';}}},1000);}
+}
+function tReset(){clearInterval(tIv);tRunning=false;tSecs=BLOCKS[tBlock].m*60;document.getElementById('t-start').textContent='Start';tRender();}
+function tNext(){clearInterval(tIv);tRunning=false;if(tBlock<3){tBlock++;tSecs=BLOCKS[tBlock].m*60;document.getElementById('t-start').textContent='Start';tRender();}}
+
+// ═══════════════════════════════════════════════════════
+// SIDEBAR
+// ═══════════════════════════════════════════════════════
+function buildSidebar(){
+  const nav=document.getElementById('sb-nav');
+  nav.innerHTML='';
+  WEEKS.forEach((wk,wi)=>{
+    const sec=document.createElement('div');
+    sec.className='sb-week';
+    sec.innerHTML=`<div class="sb-week-label">Week ${wi+1}</div>`;
+    wk.days.forEach(day=>{
+      const a=document.createElement('div');
+      a.className='sb-day'+(day.d===currentDay?' active':doneDays.includes(day.d)?' done':'');
+      a.innerHTML=`<div class="day-dot"></div>Day ${day.d} — ${day.passage.split(' ')[0]} ${day.passage.split(' ')[1]||''}`;
+      a.onclick=()=>openDay(day.d);
+      sec.appendChild(a);
+    });
+    nav.appendChild(sec);
+  });
+  updateProgress();
+}
+function updateProgress(){
+  const pct=Math.round((doneDays.length/TOTAL)*100);
+  document.getElementById('sb-done-count').textContent=doneDays.length+' of '+TOTAL+' days';
+  document.getElementById('sb-pct').textContent=pct+'%';
+  document.getElementById('sb-prog-fill').style.width=pct+'%';
+  document.getElementById('ov-done').textContent=doneDays.length;
+  document.getElementById('ov-left').textContent=TOTAL-doneDays.length;
+  document.getElementById('ov-hrs').textContent=Math.round(doneDays.length*1.0);
+  // streak
+  let streak=0,d=ALL_DAYS.map(x=>x.d).sort((a,b)=>a-b);
+  for(let i=d.length-1;i>=0;i--){if(doneDays.includes(d[i]))streak++;else break;}
+  document.getElementById('ov-streak').textContent=streak;
+}
+
+// ═══════════════════════════════════════════════════════
+// OVERVIEW
+// ═══════════════════════════════════════════════════════
+function buildOverview(){
+  const grid=document.getElementById('week-grid');
+  grid.innerHTML='';
+  WEEKS.forEach((wk,wi)=>{
+    const row=document.createElement('div');
+    row.className='week-row';
+    row.innerHTML=`<div class="week-title">Week ${wi+1} — ${wk.label}</div>`;
+    const cards=document.createElement('div');
+    cards.className='day-cards-row';
+    wk.days.forEach(day=>{
+      const c=document.createElement('div');
+      const isDone=doneDays.includes(day.d);
+      const isAct=day.d===currentDay;
+      c.className='day-card-mini'+(isDone?' done':isAct?' active':'');
+      c.innerHTML=`${isDone?'<div class="d-check">✓</div>':''}<div class="d-num">${day.d}</div><div class="d-topic">${day.passage.length>20?day.passage.substring(0,20)+'…':day.passage}</div>`;
+      c.onclick=()=>openDay(day.d);
+      cards.appendChild(c);
+    });
+    row.appendChild(cards);
+    grid.appendChild(row);
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// DAY CONTENT
+// ═══════════════════════════════════════════════════════
+function tagHTML(tags){ return tags.map(t=>`<span class="tool-tag ${t}">${t==='tt-y'?"Young's":t==='tt-v'?"Vine's":t==='tt-t'?'TDNT':'BLB'}</span>`).join(''); }
+
+function buildDay(day){
+  const j=journals[day.d]||{};
+  const ch=checkboxes[day.d]||{};
+  return `
+<div class="day-header">
+  <div class="day-meta">
+    <span class="meta-chip green">Phase 1 · Day ${day.d}</span>
+    <span class="meta-chip">${day.book}</span>
+    <span class="meta-chip gold">${day.passage}</span>
+  </div>
+  <h2>${day.tagline}</h2>
+  <p>${day.subtitle}</p>
+</div>
+
+<div class="timer-bar">
+  <div><div class="timer-count" id="t-count">20:00</div></div>
+  <div class="timer-info">
+    <div class="timer-block-name" id="t-name">Block 1 — Reading</div>
+    <div class="timer-block-sub" id="t-sub">20 min reading</div>
+  </div>
+  <div class="timer-btns">
+    <button class="tbtn primary" id="t-start" onclick="tStart()">Start</button>
+    <button class="tbtn" onclick="tReset()">Reset</button>
+    <button class="tbtn" onclick="tNext()">Next →</button>
+  </div>
+  <div class="block-dots">
+    <div class="bdot active" id="td0"></div>
+    <div class="bdot" id="td1"></div>
+    <div class="bdot" id="td2"></div>
+    <div class="bdot" id="td3"></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <span class="card-head-icon">📖</span>
+    <h3>Block 1 — Reading · 20 minutes</h3>
+    <span class="card-badge badge-green">${day.book} · ${day.ch}</span>
+  </div>
+  <div class="card-body">
+    <div class="verse-block">
+      <div class="verse-text">"${day.verseText}"</div>
+      <span class="verse-ref">${day.passage}</span>
+    </div>
+    ${day.readingPoints.map((p,i)=>`<div class="read-point"><div class="read-num">${i+1}</div><div class="read-text">${p.t}</div></div>`).join('')}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <span class="card-head-icon">🔤</span>
+    <h3>Block 2 — Word study · 15 minutes</h3>
+    <span class="card-badge badge-blue">${day.word} · ${day.wordLang}</span>
+  </div>
+  <div class="card-body">
+    <p style="font-size:13px;color:var(--ink3);margin-bottom:1.25rem">Work through your tools in sequence. Each gives a different layer. Take notes as you go.</p>
+    ${day.wordSteps.map((s,i)=>`
+    <div class="step-label">Step ${i+1}</div>
+    <div class="step-box">
+      <h4><span class="tool-tag ${s.tag}">${s.tool}</span> ${s.title}</h4>
+      <p>${s.body}</p>
+    </div>`).join('')}
+    <div class="step-label" style="margin-top:1.25rem">Word study table</div>
+    <table class="ws-table" style="margin-top:.5rem">
+      <thead><tr><th>Word</th><th>Tools</th><th>Meaning</th><th>Key insight</th></tr></thead>
+      <tbody>
+        ${day.wordTable.map(w=>`<tr>
+          <td><div class="word-orig">${w.word}</div><div class="word-strongs">${w.lang} · ${w.strongs}</div></td>
+          <td>${tagHTML(w.tools)}</td>
+          <td style="font-size:12px;color:var(--ink2)">${w.meaning}</td>
+          <td style="font-size:12px;color:var(--ink3)">${w.insight}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <span class="card-head-icon">✍️</span>
+    <h3>Block 3 — Reflect + write · 15 minutes</h3>
+    <span class="card-badge badge-gold">Journal</span>
+  </div>
+  <div class="card-body">
+    ${day.prompts.map((p,i)=>`
+    <div class="j-section">
+      <div class="j-label step-label">${p.label}</div>
+      <div class="journal-prompt">${p.q}</div>
+      <textarea class="journal-area" data-day="${day.d}" data-prompt="${i}" placeholder="Write your response…">${j[i]||''}</textarea>
+      <div class="journal-saved" id="jsaved-${day.d}-${i}">Saved ✓</div>
+    </div>`).join('')}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <span class="card-head-icon">🔗</span>
+    <h3>Integration map</h3>
+  </div>
+  <div class="card-body">
+    <div class="int-grid">
+      <div class="int-cell tl"><h4>Theological anchor</h4><p>${day.integration.tl}</p></div>
+      <div class="int-cell sc"><h4>Scientific connection</h4><p>${day.integration.sc}</p></div>
+      <div class="int-cell pr"><h4>Practical implication</h4><p>${day.integration.pr}</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <span class="card-head-icon">⚡</span>
+    <h3>Block 4 — Apply · 10 minutes</h3>
+    <span class="card-badge badge-purple">Today's action</span>
+  </div>
+  <div class="card-body">
+    ${day.apply.map(a=>`
+    <div class="apply-item">
+      <input type="checkbox" id="${a.id}" ${ch[a.id]?'checked':''} onchange="saveCheck('${day.d}','${a.id}',this.checked)">
+      <label for="${a.id}">${a.t}</label>
+    </div>`).join('')}
+  </div>
+</div>
+
+<div class="complete-bar">
+  <div><p><strong>Mark Day ${day.d} complete</strong> and move to ${day.tomorrow?'Day '+day.tomorrow.d+' — '+day.tomorrow.passage:'the next session'}.</p></div>
+  <button class="complete-btn" onclick="markDone(${day.d})">Mark complete →</button>
+</div>
+
+<div class="day-nav">
+  <button class="nav-btn ${day.d===1?'disabled':''}" onclick="openDay(${day.d-1})">← Day ${day.d-1}</button>
+  <div class="nav-day-label"><strong>Day ${day.d} of ${TOTAL}</strong><br>${day.passage}</div>
+  <button class="nav-btn ${day.d===TOTAL?'disabled':''}" onclick="openDay(${day.d+1})">Day ${day.d+1} →</button>
+</div>
+`;
+}
+
+// ═══════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════
+function openDay(n){
+  if(n<1||n>TOTAL) return;
+  const day=ALL_DAYS.find(d=>d.d===n);
+  if(!day) return;
+  currentDay=n;
+  ss('twp_currentDay',n);
+  tBlock=0; tSecs=BLOCKS[0].m*60; clearInterval(tIv); tRunning=false;
+  document.getElementById('overview-screen').className='overview';
+  document.getElementById('study-screen').className='study-screen active';
+  document.getElementById('day-content').innerHTML=buildDay(day);
+  tRender();
+  attachJournalListeners(day.d);
+  window.scrollTo(0,0);
+  buildSidebar();
+}
+function showOverview(){
+  document.getElementById('overview-screen').className='overview active';
+  document.getElementById('study-screen').className='study-screen';
+  clearInterval(tIv); tRunning=false;
+  buildSidebar();
+  buildOverview();
+  updateProgress();
+  window.scrollTo(0,0);
+}
+function markDone(n){
+  if(!doneDays.includes(n)) doneDays.push(n);
+  ss('twp_doneDays',doneDays);
+  buildSidebar();
+  updateProgress();
+  const btn=document.querySelector('.complete-btn');
+  if(btn){btn.textContent='Complete ✓';btn.style.background='rgba(255,255,255,.35)';btn.disabled=true;}
+  if(n<TOTAL) setTimeout(()=>openDay(n+1),800);
+}
+function saveCheck(dayId,id,val){
+  if(!checkboxes[dayId]) checkboxes[dayId]={};
+  checkboxes[dayId][id]=val;
+  ss('twp_checks',checkboxes);
+}
+function attachJournalListeners(dayId){
+  document.querySelectorAll('.journal-area').forEach(ta=>{
+    ta.addEventListener('input',function(){
+      const d=this.dataset.day, p=this.dataset.prompt;
+      if(!journals[d]) journals[d]={};
+      journals[d][p]=this.value;
+      ss('twp_journals',journals);
+      const sv=document.getElementById('jsaved-'+d+'-'+p);
+      if(sv){sv.classList.add('show');clearTimeout(sv._t);sv._t=setTimeout(()=>sv.classList.remove('show'),1800);}
+    });
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+buildSidebar();
+buildOverview();
+updateProgress();
+</script>
+</body>
+</html>
